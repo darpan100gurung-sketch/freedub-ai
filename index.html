@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeDub AI — Free Video Dubbing</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#283451;--muted:#9eabc4;--accent:#8b7cff;--green:#54d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25204e 0,transparent 32%),var(--bg);color:#f6f7ff;font:16px/1.5 system-ui, sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--accent)}
+.pill{border:1px solid #326b5b;color:var(--green);padding:6px 11px;border-radius:99px;font-size:12px}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.04;letter-spacing:-2px;margin:0 0 14px}
+.lead{color:var(--muted);max-width:650px;margin-bottom:28px}
+.panel{background:linear-gradient(145deg,#18223b,#11182a);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 55px #0005}
+label{display:block;font-weight:650;margin:16px 0 8px}
+input,select{width:100%;background:#0c1325;color:white;border:1px solid var(--line);padding:13px;border-radius:10px;font:inherit}
+button{width:100%;margin-top:20px;background:linear-gradient(90deg,#7566f6,#a16cff);color:white;border:0;padding:14px;border-radius:11px;font-weight:750;font-size:16px}
+button:disabled{opacity:.5}small,.muted{color:var(--muted)}.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:20px}
+.feature{border:1px solid var(--line);padding:13px;border-radius:12px;color:#dce3f7}
+#result{margin-top:18px;white-space:pre-wrap;color:var(--green);overflow-wrap:anywhere}
+.notice{font-size:13px;color:var(--muted);margin-top:18px}
+@media(max-width:600px){main{padding:20px 14px}.panel{padding:17px}.top{margin-bottom:32px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">Free<span>Dub</span> AI</div><div class="pill">FREE USER PLAN</div></header>
+<h1>Make every video<br><span style="color:#a99cff">speak your language.</span></h1>
+<p class="lead">Upload a video and prepare it for AI dubbing. Designed for creators, learners and storytellers.</p>
+<section class="panel">
+<h2 style="margin:0">Start dubbing</h2>
+<p class="muted">Maximum duration: 1 hour · Starter upload limit: 2 GB</p>
+<form id="form">
+<label for="video">Choose video</label><input id="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm" required>
+<label for="language">Target language</label>
+<select id="language"><option value="en">English</option><option value="ne">Nepali</option><option value="hi">Hindi</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="ar">Arabic</option><option value="ur">Urdu</option></select>
+<button id="submit" type="submit">Upload video</button>
+</form><div id="result" role="status"></div>
+<div class="notice">This starter currently uploads and records jobs. Actual translation, voice generation, voice cloning and final video rendering must be connected to licensed AI models and a background worker.</div>
+</section>
+<div class="features">
+<div class="feature">🌍 50+ language-ready architecture</div><div class="feature">🎙️ AI voice integration point</div><div class="feature">📝 Subtitle workflow integration</div><div class="feature">🎬 1080p export integration point</div><div class="feature">🕒 Up to 1-hour upload validation</div><div class="feature">🔒 No payment or subscription</div>
+</div>
+</main>
+<script>
+const form=document.querySelector('#form'), result=document.querySelector('#result'), submit=document.querySelector('#submit');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); const file=document.querySelector('#video').files[0];
+ if(!file)return;
+ submit.disabled=true; submit.textContent='Uploading…'; result.textContent='Uploading video. Please keep this page open.';
+ const data=new FormData(); data.append('file',file);
+ const lang=document.querySelector('#language').value;
+ try{
+  const res=await fetch('/api/jobs?target_language='+encodeURIComponent(lang),{method:'POST',body:data});
+  const body=await res.json(); if(!res.ok)throw new Error(body.detail||'Upload failed');
+  result.textContent='Job ID: '+body.job_id+'\\nStatus: '+body.status+'\\nDuration: '+body.duration_seconds+' seconds\\n'+body.message;
+ }catch(err){result.textContent='Error: '+err.message;}
+ finally{submit.disabled=false;submit.textContent='Upload video';}
+});
+</script></body></html>
